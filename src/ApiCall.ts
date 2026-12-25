@@ -36,6 +36,28 @@ export function setLogout(_logoutFunction: () => void) {
   logoutFunction = _logoutFunction;
 }
 
+// Firebase App Check token provider injected by the host app. When set, every
+// sendToEndPoint request carries the token in the X-Firebase-AppCheck header
+// so the backend can verify the app with the Firebase Admin SDK.
+let appCheckTokenProvider: (() => Promise<string | null>) | null = null;
+
+export function setAppCheckTokenProvider(
+  provider: () => Promise<string | null>
+) {
+  appCheckTokenProvider = provider;
+}
+
+async function resolveAppCheckToken(): Promise<string | null> {
+  if (appCheckTokenProvider == null) {
+    return null;
+  }
+  try {
+    return await appCheckTokenProvider();
+  } catch {
+    return null;
+  }
+}
+
 async function consoleLog(config: AppConfig, message: string) {
   if (config && config.environment == 'staging') {
     console.log(message);
@@ -120,6 +142,10 @@ async function sendToEndPoint(
         head[key] = custHeader[key]!;
       }
     }
+  }
+  const appCheckToken = await resolveAppCheckToken();
+  if (appCheckToken != null) {
+    head['X-Firebase-AppCheck'] = appCheckToken;
   }
   const response = await fetch(url, {
     method: accessType,

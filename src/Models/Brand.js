@@ -11,6 +11,10 @@ export class Brand {
   profile_text;
   home_page_text;
   disable_parking_collection;
+  // Minimum supported app version from the brand payload, "version (build)"
+  // e.g. "5.3 (85)"; the host app force-update check compares against it.
+  android_supported_version;
+  ios_supported_version;
 
   constructor(identifier, iap_enabled,name, locations, terms_of_use, card_terms_and_conditions, tiles, faqs, profile_text, home_page_text, disable_parking_collection) {
     this.identifier = identifier;

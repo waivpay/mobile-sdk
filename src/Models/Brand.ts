@@ -14,4 +14,8 @@ export class Brand {
     profile_text!: string;
     home_page_text!: string;
     disable_parking_collection!: boolean;
+    // Minimum supported app version from the brand payload, "version (build)"
+    // e.g. "5.3 (85)"; the host app force-update check compares against it.
+    android_supported_version!: string;
+    ios_supported_version!: string;
   }

@@ -27,6 +27,26 @@ export function setLogout(_logoutFunction) {
   logoutFunction = _logoutFunction;
 }
 
+// Firebase App Check token provider injected by the host app. When set, every
+// sendToEndPoint request carries the token in the X-Firebase-AppCheck header
+// so the backend can verify the app with the Firebase Admin SDK.
+let appCheckTokenProvider = null;
+
+export function setAppCheckTokenProvider(provider) {
+  appCheckTokenProvider = provider;
+}
+
+async function resolveAppCheckToken() {
+  if (appCheckTokenProvider == null) {
+    return null;
+  }
+  try {
+    return await appCheckTokenProvider();
+  } catch {
+    return null;
+  }
+}
+
 const appIdC = 'appId';
 const waivpay_sdk_config_app_id = '_waivpay_sdk_config_app_id';
 const sidC = '_sid';
@@ -205,15 +225,16 @@ async function sendToEndPoint(config, accessType, url, accessToken, data) {
       }
     }
   }
+  const appCheckToken = await resolveAppCheckToken();
+  if (appCheckToken != null) {
+    head['X-Firebase-AppCheck'] = appCheckToken;
+  }
   console.log('Header is ' + JSON.stringify(head));
   console.log('Url is ' + url);
 
   const response = await fetch(url, {
     method: accessType,
-    headers: {
-      'Authorization': authorization,
-      'Content-Type': 'application/json',
-    },
+    headers: head,
     body: JSON.stringify(data, replacer),
   }).catch((error) => {
     throw error;
